@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shape Drawer</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    header, footer {
+      background: #222;
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #f4f4f4;
+    }
+    canvas {
+      border: 2px solid #333;
+      background: white;
+    }
+    .controls {
+      margin: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+    .controls label {
+      font-size: 14px;
+    }
+    .controls input, .controls select, .controls button {
+      margin-left: 5px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Shape Drawer Web</h1>
+  </header>
+
+  <main>
+    <div class="controls">
+      <label>Shape:
+        <select id="shape">
+          <option>Rectangle</option>
+          <option>Triangle</option>
+          <option>Circle</option>
+          <option>Pentagon</option>
+          <option>Hexagon</option>
+          <option>Heptagon</option>
+          <option>Octagon</option>
+          <option>Nonagon</option>
+          <option>Decagon</option>
+        </select>
+      </label>
+
+      <label>Mode:
+        <select id="mode">
+          <option value="full">Full</option>
+          <option value="segment">Segment</option>
+          <option value="partition">Partition</option>
+        </select>
+      </label>
+
+      <label>Dim 1: <input type="number" id="dim1" value="5"></label>
+      <label>Dim 2: <input type="number" id="dim2" value="5"></label>
+      <label>R: <input type="number" id="red" value="255" min="0" max="255"></label>
+      <label>G: <input type="number" id="green" value="0" min="0" max="255"></label>
+      <label>B: <input type="number" id="blue" value="0" min="0" max="255"></label>
+      <button onclick="drawShape()">Draw</button>
+    </div>
+
+    <canvas id="canvas" width="500" height="400"></canvas>
+  </main>
+
+  <footer>
+    <p>© 2025 Shape Drawer Project</p>
+  </footer>
+
+  <script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    function drawShape() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const shape = document.getElementById("shape").value;
+      const mode = document.getElementById("mode").value;
+      const dim1 = parseInt(document.getElementById("dim1").value) || 5;
+      const dim2 = parseInt(document.getElementById("dim2").value) || 5;
+      const r = parseInt(document.getElementById("red").value);
+      const g = parseInt(document.getElementById("green").value);
+      const b = parseInt(document.getElementById("blue").value);
+      ctx.fillStyle = `rgb(${r},${g},${b})`;
+
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+
+      // === Circle ===
+      if (shape === "Circle") {
+        if (mode === "full") {
+          ctx.beginPath();
+          ctx.arc(cx, cy, dim1 * 10, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (mode === "segment") {
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, dim1 * 10, 0, Math.PI); // half circle
+          ctx.closePath();
+          ctx.fill();
+        } else if (mode === "partition") {
+          const parts = dim2 || 4; // number of partitions
+          for (let i = 0; i < parts; i++) {
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(
+              cx, cy, dim1 * 10,
+              (2 * Math.PI / parts) * i,
+              (2 * Math.PI / parts) * (i + 1)
+            );
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+      }
+
+      // === Rectangle ===
+      else if (shape === "Rectangle") {
+        if (mode === "full") {
+          ctx.fillRect(cx - dim1 * 10 / 2, cy - dim2 * 10 / 2, dim1 * 10, dim2 * 10);
+        } else if (mode === "partition") {
+          const rows = dim2 || 2;
+          const cols = dim1 || 2;
+          const w = (dim1 * 10) / cols;
+          const h = (dim2 * 10) / rows;
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              ctx.fillRect(
+                cx - dim1 * 10 / 2 + c * w,
+                cy - dim2 * 10 / 2 + r * h,
+                w, h
+              );
+            }
+          }
+        }
+      }
+
+      // === Triangle ===
+      else if (shape === "Triangle") {
+        if (mode === "full") {
+          ctx.beginPath();
+          ctx.moveTo(cx, cy - dim2 * 10 / 2);
+          ctx.lineTo(cx + dim1 * 10 / 2, cy + dim2 * 10 / 2);
+          ctx.lineTo(cx - dim1 * 10 / 2, cy + dim2 * 10 / 2);
+          ctx.closePath();
+          ctx.fill();
+        } else if (mode === "partition") {
+          const parts = dim2 || 4; // divide height into parts
+          const baseX1 = cx - dim1 * 10 / 2;
+          const baseX2 = cx + dim1 * 10 / 2;
+          const topY = cy - dim2 * 10 / 2;
+          const baseY = cy + dim2 * 10 / 2;
+          for (let i = 0; i < parts; i++) {
+            const y1 = topY + (dim2 * 10 / parts) * i;
+            const y2 = topY + (dim2 * 10 / parts) * (i + 1);
+            const leftX1 = cx - ((dim1 * 10) / 2) * (i / parts);
+            const rightX1 = cx + ((dim1 * 10) / 2) * (i / parts);
+            const leftX2 = cx - ((dim1 * 10) / 2) * ((i + 1) / parts);
+            const rightX2 = cx + ((dim1 * 10) / 2) * ((i + 1) / parts);
+
+            ctx.beginPath();
+            ctx.moveTo(leftX1, y1);
+            ctx.lineTo(rightX1, y1);
+            ctx.lineTo(rightX2, y2);
+            ctx.lineTo(leftX2, y2);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+      }
+
+      // === Polygons (Pentagon, Hexagon, etc.) ===
+      else {
+        const sides = {
+          Pentagon: 5, Hexagon: 6, Heptagon: 7,
+          Octagon: 8, Nonagon: 9, Decagon: 10
+        }[shape];
+
+        if (mode === "full") {
+          ctx.beginPath();
+          for (let i = 0; i < sides; i++) {
+            const angle = (2 * Math.PI / sides) * i - Math.PI / 2;
+            const x = cx + dim1 * 10 * Math.cos(angle);
+            const y = cy + dim1 * 10 * Math.sin(angle);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+          ctx.fill();
+        } else if (mode === "partition") {
+          for (let i = 0; i < sides; i++) {
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(
+              cx + dim1 * 10 * Math.cos((2 * Math.PI / sides) * i - Math.PI / 2),
+              cy + dim1 * 10 * Math.sin((2 * Math.PI / sides) * i - Math.PI / 2)
+            );
+            ctx.lineTo(
+              cx + dim1 * 10 * Math.cos((2 * Math.PI / sides) * (i + 1) - Math.PI / 2),
+              cy + dim1 * 10 * Math.sin((2 * Math.PI / sides) * (i + 1) - Math.PI / 2)
+            );
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+      }
+    }
+  </script>
+</body>
+</html>
